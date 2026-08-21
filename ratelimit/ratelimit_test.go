@@ -2,6 +2,7 @@ package ratelimit
 
 import (
 	"context"
+	"math"
 	"sync"
 	"testing"
 	"time"
@@ -49,6 +50,21 @@ func TestReserveReturnsDelay(t *testing.T) {
 	}
 	if delay != 100*time.Millisecond {
 		t.Fatalf("delay = %v, want 100ms", delay)
+	}
+}
+
+func TestNewNonFiniteRate(t *testing.T) {
+	now := time.Unix(0, 0)
+	for _, rate := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), 0, -5} {
+		l := New(rate, 2)
+		l.now = func() time.Time { return now }
+		first, second := l.Allow(), l.Allow()
+		if !first || !second {
+			t.Fatalf("rate %v: expected two Allows within burst", rate)
+		}
+		if l.Allow() {
+			t.Fatalf("rate %v: expected denial after burst exhausted", rate)
+		}
 	}
 }
 

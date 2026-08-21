@@ -20,7 +20,7 @@ type Limiter struct {
 }
 
 func New(eventsPerSecond float64, burst int) *Limiter {
-	if eventsPerSecond <= 0 {
+	if !(eventsPerSecond > 0) || math.IsInf(eventsPerSecond, 0) {
 		eventsPerSecond = 1
 	}
 	if burst < 1 {
