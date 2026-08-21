@@ -52,6 +52,20 @@ func TestReserveReturnsDelay(t *testing.T) {
 	}
 }
 
+func TestReserveTinyRateDoesNotOverflow(t *testing.T) {
+	l := New(1e-9, 1)
+	if !l.Allow() {
+		t.Fatal("first Allow should pass")
+	}
+	delay, ok := l.Reserve()
+	if !ok {
+		t.Fatal("expected reservation to succeed")
+	}
+	if delay <= 0 {
+		t.Fatalf("delay = %v, want positive (int64 overflow produced a negative duration)", delay)
+	}
+}
+
 func TestReserveNExceedingBurstFails(t *testing.T) {
 	l := New(10, 2)
 	if _, ok := l.ReserveN(3); ok {

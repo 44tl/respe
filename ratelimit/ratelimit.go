@@ -3,6 +3,7 @@ package ratelimit
 import (
 	"context"
 	"errors"
+	"math"
 	"sync"
 	"time"
 )
@@ -79,7 +80,11 @@ func (l *Limiter) ReserveN(n int) (time.Duration, bool) {
 	if deficit <= 0 {
 		return 0, true
 	}
-	return time.Duration(deficit / l.rate * float64(time.Second)), true
+	secs := deficit / l.rate
+	if maxSecs := float64(math.MaxInt64) / float64(time.Second); secs > maxSecs {
+		secs = maxSecs
+	}
+	return time.Duration(secs * float64(time.Second)), true
 }
 
 func (l *Limiter) Wait(ctx context.Context) error {
