@@ -1,6 +1,7 @@
 # respe
 
 [![CI](https://github.com/44tl/respe/actions/workflows/ci.yml/badge.svg)](https://github.com/44tl/respe/actions/workflows/ci.yml)
+[![No AI](https://raw.githubusercontent.com/nuxy/no-ai-badge/master/badge.svg)](https://github.com/nuxy/no-ai-badge)
 
 Your service is calling an API that times out, a downstream that dies randomly, and everything hammers it the second it recovers. respe is three small tools for exactly that: retries with backoff, a circuit breaker, and rate limiting.
 
